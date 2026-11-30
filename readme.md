@@ -39,7 +39,7 @@ Runs `function_` with `resource`, then disposes `resource`, including when `func
 
 Disposal order: `Symbol.asyncDispose` -> `Symbol.dispose` -> `.close()` -> `.destroy()`
 
-Returns the result of `function_`.
+Returns a promise for the result of `function_`. An asynchronous disposal method (`Symbol.asyncDispose`, `.close()`, or `.destroy()`) is awaited before that promise settles.
 
 ### usingSafeSync(resource, function_)
 

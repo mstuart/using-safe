@@ -175,6 +175,41 @@ test("usingSafe returns async result", async (t) => {
   t.is(result, "hello");
 });
 
+for (const method of [Symbol.asyncDispose, "close", "destroy"]) {
+  test(`usingSafe awaits ${String(method)} before returning the result`, async (t) => {
+    const started = Promise.withResolvers();
+    const finish = Promise.withResolvers();
+    const calls = [];
+    const resource = {
+      async [method]() {
+        calls.push("dispose started");
+        started.resolve();
+        await finish.promise;
+        calls.push("dispose finished");
+      },
+    };
+    const result = usingSafe(resource, () => {
+      calls.push("use");
+      return 42;
+    }).then((value) => {
+      calls.push("returned");
+      return value;
+    });
+
+    await started.promise;
+    await Promise.resolve();
+    t.deepEqual(calls, ["use", "dispose started"]);
+    finish.resolve();
+    t.is(await result, 42);
+    t.deepEqual(calls, [
+      "use",
+      "dispose started",
+      "dispose finished",
+      "returned",
+    ]);
+  });
+}
+
 test("usingSafe propagates errors and still disposes", async (t) => {
   let disposed = false;
   const resource = {
