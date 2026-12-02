@@ -142,3 +142,11 @@ const thenableResult = usingSafe(
   () => thenable
 );
 expectType<Promise<number>>(thenableResult);
+
+declare const cleanup: PromiseLike<void>;
+expectType<Promise<number>>(usingSafe({ close: () => cleanup }, () => 42));
+expectType<Promise<number>>(usingSafe({ destroy: () => cleanup }, () => 42));
+expectType<Promise<number>>(
+  usingSafe({ [Symbol.asyncDispose]: () => cleanup }, () => 42)
+);
+expectError(usingSafeSync({ close: () => cleanup }, () => 42));
