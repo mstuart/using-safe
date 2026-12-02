@@ -1,8 +1,8 @@
 export interface DisposableResource {
-  close?: () => void | Promise<void>;
-  destroy?: () => void | Promise<void>;
+  close?: () => void | PromiseLike<void>;
+  destroy?: () => void | PromiseLike<void>;
   [Symbol.dispose]?: () => void;
-  [Symbol.asyncDispose]?: () => void | Promise<void>;
+  [Symbol.asyncDispose]?: () => void | PromiseLike<void>;
 }
 
 export type SyncDisposableResource =
