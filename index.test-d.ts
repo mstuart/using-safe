@@ -150,3 +150,16 @@ expectType<Promise<number>>(
   usingSafe({ [Symbol.asyncDispose]: () => cleanup }, () => 42)
 );
 expectError(usingSafeSync({ close: () => cleanup }, () => 42));
+
+declare const mixedResourceCallback: (resource: {
+  value: number;
+  close: () => void;
+}) => number | Promise<string>;
+expectType<Promise<number | string>>(
+  usingSafe({ close: () => undefined, value: 42 }, mixedResourceCallback)
+);
+expectType<Promise<number>>(
+  usingSafe<{ close: () => void }, number>({ close: () => undefined }, () =>
+    Promise.resolve(42)
+  )
+);

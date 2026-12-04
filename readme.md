@@ -41,6 +41,8 @@ Disposal order: `Symbol.asyncDispose` -> `Symbol.dispose` -> `.close()` -> `.des
 
 Returns a promise for the result of `function_`. An asynchronous disposal method (`Symbol.asyncDispose`, `.close()`, or `.destroy()`) is awaited before that promise settles.
 These asynchronous disposers may return either a native promise or another promise-like value.
+TypeScript infers the awaited callback result, including a union of different
+synchronous and asynchronous return values.
 
 ### usingSafeSync(resource, function_)
 
