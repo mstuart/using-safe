@@ -210,6 +210,29 @@ for (const method of [Symbol.asyncDispose, "close", "destroy"]) {
   });
 }
 
+test("usingSafe awaits a promise-like disposer", async (t) => {
+  const events = [];
+  const resource = {
+    close() {
+      return {
+        // biome-ignore lint/suspicious/noThenProperty: This fixture intentionally implements PromiseLike.
+        then(resolve) {
+          queueMicrotask(() => {
+            events.push("disposed");
+            resolve();
+          });
+        },
+      };
+    },
+  };
+  const result = await usingSafe(resource, () => {
+    events.push("used");
+    return 42;
+  });
+  t.is(result, 42);
+  t.deepEqual(events, ["used", "disposed"]);
+});
+
 test("usingSafe propagates errors and still disposes", async (t) => {
   let disposed = false;
   const resource = {

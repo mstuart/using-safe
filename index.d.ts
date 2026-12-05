@@ -1,8 +1,8 @@
 export interface DisposableResource {
-  close?: () => void | Promise<void>;
-  destroy?: () => void | Promise<void>;
+  close?: () => void | PromiseLike<void>;
+  destroy?: () => void | PromiseLike<void>;
   [Symbol.dispose]?: () => void;
-  [Symbol.asyncDispose]?: () => void | Promise<void>;
+  [Symbol.asyncDispose]?: () => void | PromiseLike<void>;
 }
 
 export type SyncDisposableResource =
@@ -42,6 +42,12 @@ const result = await usingSafe(resource, async (r) => {
 // Resource is automatically disposed
 ```
 */
+// biome-ignore lint/style/useUnifiedTypeSignatures: Separate overloads infer mixed result unions while preserving explicit resolved-type arguments.
+export default function usingSafe<T, R>(
+  resource: T & DisposableResource,
+  function_: (resource: T) => R
+): Promise<Awaited<R>>;
+
 export default function usingSafe<T, R>(
   resource: T & DisposableResource,
   function_: (resource: T) => R | PromiseLike<R>
