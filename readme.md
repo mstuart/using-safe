@@ -72,6 +72,8 @@ Runs `function_` with `resource`, then disposes `resource`, including when `func
 Disposal order: `Symbol.asyncDispose` -> `Symbol.dispose` -> `.close()` -> `.destroy()`
 
 Returns a promise for the result of `function_`. An asynchronous disposal method (`Symbol.asyncDispose`, `.close()`, or `.destroy()`) is awaited before that promise settles.
+This also applies when `function_` rejects: the original failure is propagated
+only after disposal completes, unless disposal also fails.
 These asynchronous disposers may return either a native promise or another promise-like value.
 TypeScript infers the awaited callback result, including a union of different
 synchronous and asynchronous return values.
