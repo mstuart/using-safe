@@ -250,6 +250,38 @@ test("usingSafe propagates errors and still disposes", async (t) => {
   t.true(disposed);
 });
 
+test("usingSafe awaits cleanup before propagating an asynchronous use failure", async (t) => {
+  const started = Promise.withResolvers();
+  const finish = Promise.withResolvers();
+  const failure = new Error("use failed");
+  const calls = [];
+  const result = usingSafe(
+    {
+      async close() {
+        calls.push("cleanup started");
+        started.resolve();
+        await finish.promise;
+        calls.push("cleanup finished");
+      },
+    },
+    async () => {
+      await Promise.resolve();
+      throw failure;
+    }
+  ).catch((error) => {
+    calls.push("rejected");
+    throw error;
+  });
+  const rejection = t.throwsAsync(result);
+
+  await started.promise;
+  await Promise.resolve();
+  t.deepEqual(calls, ["cleanup started"]);
+  finish.resolve();
+  t.is(await rejection, failure);
+  t.deepEqual(calls, ["cleanup started", "cleanup finished", "rejected"]);
+});
+
 test("usingSafe throws TypeError for null resource", async (t) => {
   await t.throwsAsync(() => usingSafe(null, noop), {
     instanceOf: TypeError,
