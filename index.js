@@ -23,23 +23,27 @@ function dispose(resource) {
 }
 
 async function asyncDispose(resource) {
-  if (typeof resource[Symbol.asyncDispose] === "function") {
-    await resource[Symbol.asyncDispose]();
+  const asyncDisposer = resource[Symbol.asyncDispose];
+  if (typeof asyncDisposer === "function") {
+    await asyncDisposer.call(resource);
     return;
   }
 
-  if (typeof resource[Symbol.dispose] === "function") {
-    resource[Symbol.dispose]();
+  const disposer = resource[Symbol.dispose];
+  if (typeof disposer === "function") {
+    disposer.call(resource);
     return;
   }
 
-  if (typeof resource.close === "function") {
-    await resource.close();
+  const { close } = resource;
+  if (typeof close === "function") {
+    await close.call(resource);
     return;
   }
 
-  if (typeof resource.destroy === "function") {
-    await resource.destroy();
+  const { destroy } = resource;
+  if (typeof destroy === "function") {
+    await destroy.call(resource);
   }
 }
 

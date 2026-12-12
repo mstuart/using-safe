@@ -391,3 +391,24 @@ test("usingSafeSync prefers Symbol.dispose over .close()", (t) => {
   usingSafeSync(resource, noop);
   t.deepEqual(calls, ["dispose"]);
 });
+
+test("usingSafe calls the disposal method returned by a single accessor read", async (t) => {
+  let reads = 0;
+  let receiver;
+  const resource = {
+    get close() {
+      reads += 1;
+      if (reads !== 1) {
+        throw new Error("Close was read twice");
+      }
+      return function () {
+        receiver = this;
+        return Promise.resolve();
+      };
+    },
+  };
+
+  t.is(await usingSafe(resource, () => 42), 42);
+  t.is(reads, 1);
+  t.is(receiver, resource);
+});
