@@ -401,10 +401,12 @@ test("usingSafe calls the disposal method returned by a single accessor read", a
       if (reads !== 1) {
         throw new Error("Close was read twice");
       }
-      return function () {
+      const close = function () {
         receiver = this;
         return Promise.resolve();
       };
+      close.call = undefined;
+      return close;
     },
   };
 

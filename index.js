@@ -25,25 +25,25 @@ function dispose(resource) {
 async function asyncDispose(resource) {
   const asyncDisposer = resource[Symbol.asyncDispose];
   if (typeof asyncDisposer === "function") {
-    await asyncDisposer.call(resource);
+    await Reflect.apply(asyncDisposer, resource, []);
     return;
   }
 
   const disposer = resource[Symbol.dispose];
   if (typeof disposer === "function") {
-    disposer.call(resource);
+    Reflect.apply(disposer, resource, []);
     return;
   }
 
   const { close } = resource;
   if (typeof close === "function") {
-    await close.call(resource);
+    await Reflect.apply(close, resource, []);
     return;
   }
 
   const { destroy } = resource;
   if (typeof destroy === "function") {
-    await destroy.call(resource);
+    await Reflect.apply(destroy, resource, []);
   }
 }
 
