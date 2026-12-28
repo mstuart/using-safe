@@ -82,7 +82,7 @@ synchronous and asynchronous return values.
 
 Synchronous version.
 
-Both the callback and the selected disposal method must be synchronous. TypeScript rejects promise-returning callbacks and disposers; use `usingSafe` for asynchronous work. A resource with only `Symbol.asyncDispose` is rejected before the callback runs.
+The disposal method is selected before the callback runs and invoked afterward with the resource as its receiver. Both the callback and the selected disposal method must be synchronous. TypeScript rejects promise-returning callbacks and disposers; use `usingSafe` for asynchronous work. A resource with only `Symbol.asyncDispose` is rejected before the callback runs.
 
 Disposal order: `Symbol.dispose` -> `.close()` -> `.destroy()`
 
