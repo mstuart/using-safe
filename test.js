@@ -414,3 +414,28 @@ test("usingSafe calls the disposal method returned by a single accessor read", a
   t.is(reads, 1);
   t.is(receiver, resource);
 });
+
+test("usingSafeSync selects a disposer once before running the callback", (t) => {
+  let reads = 0;
+  const events = [];
+  const resource = {
+    get close() {
+      reads += 1;
+      if (reads !== 1) {
+        throw new Error("Close was read twice");
+      }
+      return function () {
+        events.push(this);
+      };
+    },
+  };
+
+  const result = usingSafeSync(resource, () => {
+    events.push("use");
+    return 42;
+  });
+
+  t.is(result, 42);
+  t.is(reads, 1);
+  t.deepEqual(events, ["use", resource]);
+});

@@ -6,20 +6,23 @@ function combinedError(useError, disposalError) {
   );
 }
 
-function dispose(resource) {
-  if (typeof resource[Symbol.dispose] === "function") {
-    resource[Symbol.dispose]();
-    return;
+function getSyncDisposer(resource) {
+  const disposer = resource[Symbol.dispose];
+  if (typeof disposer === "function") {
+    return disposer;
   }
 
-  if (typeof resource.close === "function") {
-    resource.close();
-    return;
+  const { close } = resource;
+  if (typeof close === "function") {
+    return close;
   }
 
-  if (typeof resource.destroy === "function") {
-    resource.destroy();
+  const { destroy } = resource;
+  if (typeof destroy === "function") {
+    return destroy;
   }
+
+  throw new TypeError("Expected a synchronous disposal method");
 }
 
 async function asyncDispose(resource) {
@@ -94,13 +97,7 @@ export function usingSafeSync(resource, function_) {
     throw new TypeError("Resource must not be null or undefined");
   }
 
-  if (
-    typeof resource[Symbol.dispose] !== "function" &&
-    typeof resource.close !== "function" &&
-    typeof resource.destroy !== "function"
-  ) {
-    throw new TypeError("Expected a synchronous disposal method");
-  }
+  const disposer = getSyncDisposer(resource);
 
   let useFailed = false;
   let useError;
@@ -112,7 +109,7 @@ export function usingSafeSync(resource, function_) {
     useError = error;
   }
   try {
-    dispose(resource);
+    Reflect.apply(disposer, resource, []);
   } catch (error) {
     if (useFailed) {
       throw combinedError(useError, error);
